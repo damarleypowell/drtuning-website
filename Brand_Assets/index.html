@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DR Tuning — Kingston's Premier Performance Specialists</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #09080A;
+      --elevated: #100F11;
+      --red: #D92B0A;
+      --red-hot: #FF3D12;
+      --amber: #F5A623;
+      --text: #F0EBE1;
+      --muted: #58534E;
+      --border: rgba(217,43,10,0.15);
+      --border-dim: rgba(217,43,10,0.07);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    #cursor {
+      position: fixed; width: 8px; height: 8px;
+      background: var(--red); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .15s, height .15s;
+    }
+    #cursor-ring {
+      position: fixed; width: 34px; height: 34px;
+      border: 1px solid rgba(217,43,10,.45); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+    }
+
+    /* NAV */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 64px; padding: 0 52px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background .4s, border-color .4s;
+    }
+    #navbar.scrolled {
+      background: rgba(5,5,5,.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-left { display: flex; gap: 36px; list-style: none; }
+    .nav-left a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-left a:hover { color: var(--text); }
+
+    .logo {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 17px; font-weight: 900; letter-spacing: -.02em;
+      text-decoration: none; color: var(--text);
+    }
+    .logo-r { color: var(--red); }
+
+    .nav-book {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      padding: 9px 22px; border: 1px solid var(--red);
+      color: var(--red); text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+    .nav-book:hover { background: var(--red); color: #fff; }
+
+    /* HERO */
+    .hero {
+      position: relative; height: 100vh; min-height: 700px;
+      overflow: hidden;
+    }
+
+    .hero-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; z-index: 0;
+      opacity: 0;
+      transition: opacity 1.6s ease;
+    }
+    .hero-video.loaded { opacity: .6; }
+
+    /* Dark gradient over video */
+    .hero-darken {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(5,5,5,.5) 0%,
+        rgba(5,5,5,.25) 35%,
+        rgba(5,5,5,.55) 72%,
+        rgba(5,5,5,.97) 100%
+      );
+    }
+
+    /* SVG mask: punches "DR" holes so video bleeds through */
+    .hero-svg-mask {
+      position: absolute; inset: 0; z-index: 2;
+      pointer-events: none;
+    }
+    .hero-svg-mask svg { width: 100%; height: 100%; }
+
+    /* Top eyebrow */
+    .hero-eyebrow {
+      position: absolute; top: 96px; left: 0; right: 0;
+      text-align: center; z-index: 4;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .38em; text-transform: uppercase;
+      color: var(--amber);
+      opacity: 0; animation: fadeUp .8s .3s forwards;
+    }
+
+    /* "TUNING" subtitle below the DR cutout */
+    .hero-sub-brand {
+      position: absolute; left: 0; right: 0;
+      top: 62%; text-align: center; z-index: 4;
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(20px, 4.5vw, 64px);
+      font-weight: 900; letter-spacing: .55em; text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(240,235,225,.18);
+      opacity: 0; animation: fadeUp .9s .5s forwards;
+    }
+
+    /* Tagline */
+    .hero-tagline {
+      position: absolute; left: 0; right: 0;
+      top: 71%; text-align: center; z-index: 4;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(240,235,225,.38);
+      opacity: 0; animation: fadeUp .9s .65s forwards;
+    }
+
+    /* CTA Buttons */
+    .hero-cta {
+      position: absolute; left: 0; right: 0;
+      top: 77%; display: flex; justify-content: center; gap: 12px;
+      z-index: 4;
+      opacity: 0; animation: fadeUp .9s .8s forwards;
+    }
+
+    /* Bottom telemetry bar */
+    .hero-telemetry {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 4;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .telem-cell {
+      padding: 16px 28px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border-dim);
+      background: rgba(5,5,5,.75);
+      backdrop-filter: blur(16px);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .telem-cell:last-child { border-right: none; }
+    .telem-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px; letter-spacing: .3em; text-transform: uppercase;
+      color: rgba(217,43,10,.5);
+    }
+    .telem-val {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(16px, 1.8vw, 26px); font-weight: 900; line-height: 1;
+      color: var(--text);
+    }
+    .telem-val-unit { color: var(--red); font-size: .6em; }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 90px; right: 44px; z-index: 4;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .scroll-hint span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--muted); writing-mode: vertical-lr;
+    }
+    .scroll-bar {
+      width: 1px; height: 44px;
+      background: linear-gradient(to bottom, var(--red), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* MARQUEE */
+    .marquee-wrap { overflow: hidden; background: var(--red); padding: 11px 0; }
+    .marquee-track {
+      display: flex; width: max-content;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(255,255,255,.9); padding: 0 32px; white-space: nowrap;
+      display: flex; align-items: center; gap: 32px;
+    }
+    .marquee-item::after { content: '//'; font-size: 10px; opacity: .45; }
+
+    /* SERVICES */
+    .services-section { padding: 110px 0 120px; background: var(--surface); }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 64px; }
+
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: .36em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 14px; display: block;
+    }
+    .section-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(36px, 5vw, 66px); font-weight: 900; line-height: .93;
+      letter-spacing: -.03em; text-transform: uppercase; margin-bottom: 60px;
+    }
+
+    .svc-list { border-top: 1px solid var(--border); }
+    .svc-row {
+      display: grid; grid-template-columns: 72px 1fr 360px;
+      align-items: center; gap: 28px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border-dim);
+      position: relative; overflow: hidden;
+      transition: padding-left .3s;
+    }
+    .svc-row::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+      background: var(--red); opacity: .04;
+      transition: width .4s ease;
+    }
+    .svc-row:hover { padding-left: 14px; }
+    .svc-row:hover::before { width: 100%; }
+
+    .svc-num {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 10px; font-weight: 400; letter-spacing: .1em;
+      color: rgba(217,43,10,.3);
+    }
+    .svc-name {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(16px, 2vw, 26px); font-weight: 700;
+      text-transform: uppercase; letter-spacing: -.025em;
+    }
+    .svc-detail {
+      display: flex; align-items: center; gap: 28px;
+    }
+    .svc-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; color: var(--muted); line-height: 1.65;
+      opacity: 0; transform: translateX(10px);
+      transition: opacity .3s, transform .3s;
+      flex: 1;
+    }
+    .svc-row:hover .svc-desc { opacity: 1; transform: translateX(0); }
+    .svc-cta {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--amber); text-decoration: none;
+      white-space: nowrap; display: flex; align-items: center; gap: 5px;
+      transition: gap .2s;
+    }
+    .svc-cta:hover { gap: 9px; }
+
+    /* STATS */
+    .stats-section {
+      background: var(--bg);
+      position: relative; overflow: hidden;
+    }
+    .stats-section::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(5,5,5,.06) 3px, rgba(5,5,5,.06) 6px
+      );
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat-item {
+      padding: 56px 48px;
+      border-right: 1px solid var(--border-dim);
+      position: relative;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item::before {
+      content: attr(data-tag);
+      position: absolute; top: 22px; left: 48px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 9px; letter-spacing: .3em; text-transform: uppercase;
+      color: rgba(217,43,10,.35);
+    }
+    .stat-num {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(52px, 6.5vw, 88px); font-weight: 900; line-height: 1;
+      color: var(--text); margin-bottom: 8px;
+    }
+    .stat-suf { color: var(--red); font-size: .52em; }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
+    }
+
+    /* PROCESS */
+    .process-section { position: relative; height: 280vh; }
+    .process-sticky {
+      position: sticky; top: 0; height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .process-vid-panel { position: relative; overflow: hidden; background: var(--elevated); }
+    .process-vid { width: 100%; height: 100%; object-fit: cover; opacity: .7; display: block; }
+    .process-vid-veil {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(5,5,5,.55) 0%, transparent 60%),
+                  linear-gradient(to top, rgba(5,5,5,.6) 0%, transparent 45%);
+    }
+    .process-text-panel {
+      background: var(--surface); padding: 80px 72px;
+      display: flex; flex-direction: column; justify-content: center;
+      border-left: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .e-phase {
+      position: absolute; top: 50%; left: 72px; right: 72px;
+      transform: translateY(calc(-50% + 18px));
+      opacity: 0; transition: opacity .5s, transform .5s;
+      pointer-events: none;
+    }
+    .e-phase.active { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+
+    .phase-step {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 88px; font-weight: 900; line-height: 1;
+      color: var(--red); opacity: .07; margin-bottom: -8px;
+    }
+    .phase-eye {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 14px;
+    }
+    .phase-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(28px, 3.5vw, 48px); font-weight: 900;
+      letter-spacing: -.03em; text-transform: uppercase;
+      line-height: .93; margin-bottom: 18px;
+    }
+    .phase-body {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px; color: rgba(240,235,225,.48);
+      line-height: 1.9; max-width: 380px; margin-bottom: 28px;
+    }
+    .phase-link {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--amber); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: gap .2s;
+    }
+    .phase-link:hover { gap: 10px; }
+    .prog-dots { display: flex; gap: 8px; margin-top: 24px; }
+    .prog-dot { height: 2px; width: 28px; background: var(--border); transition: width .3s, background .3s; }
+    .prog-dot.on { background: var(--red); width: 44px; }
+
+    /* WORK GRID */
+    .work-section { padding: 120px 0; background: var(--bg); }
+    .work-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 44px;
+    }
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: 360px 280px;
+      gap: 3px;
+    }
+    .work-item { position: relative; overflow: hidden; background: var(--elevated); cursor: pointer; }
+    .work-item:nth-child(1) { grid-column: span 7; }
+    .work-item:nth-child(2) { grid-column: span 5; }
+    .work-item:nth-child(3) { grid-column: span 4; }
+    .work-item:nth-child(4) { grid-column: span 4; }
+    .work-item:nth-child(5) { grid-column: span 4; }
+
+    .work-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      transition: transform .7s cubic-bezier(.2,0,.1,1);
+    }
+    .work-item:hover .work-bg { transform: scale(1.07); }
+    .work-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(5,5,5,.95) 0%, rgba(5,5,5,.08) 55%, transparent 100%);
+      display: flex; align-items: flex-end; padding: 22px; z-index: 1;
+    }
+    .work-info { transform: translateY(5px); transition: transform .3s; }
+    .work-item:hover .work-info { transform: translateY(0); }
+    .work-name {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(13px, 1.5vw, 19px); font-weight: 700;
+      text-transform: uppercase; letter-spacing: -.01em; display: block;
+    }
+    .work-type {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--amber); display: block; margin-top: 3px;
+    }
+    .work-num {
+      position: absolute; top: 14px; right: 18px; z-index: 2;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 9px; color: rgba(245,166,35,.22); letter-spacing: .1em;
+    }
+    .work-item::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--red); transform: scaleX(0); transform-origin: left;
+      transition: transform .4s; z-index: 2;
+    }
+    .work-item:hover::before { transform: scaleX(1); }
+
+    /* VIDEO SECTION */
+    .video-section { padding: 120px 0; background: var(--surface); }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 48px;
+    }
+    .section-header-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; color: rgba(240,235,225,.35); line-height: 1.8;
+      max-width: 260px; padding-bottom: 6px;
+    }
+    .video-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .vid-featured { grid-column: 1 / -1; }
+    .vid-card { position: relative; overflow: hidden; background: #080808; cursor: pointer; }
+    .vid-featured { aspect-ratio: 16/7; }
+    .vid-card:not(.vid-featured) { aspect-ratio: 16/9; }
+    .vid-el {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      opacity: .68; transition: opacity .4s, transform .5s;
+    }
+    .vid-card:hover .vid-el { opacity: 1; transform: scale(1.02); }
+    .vid-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(5,5,5,.88) 0%, transparent 52%);
+      display: flex; align-items: flex-end; padding: 18px 22px;
+      pointer-events: none;
+    }
+    .vid-meta { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; }
+    .vid-tag {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: -.01em;
+    }
+    .vid-hint {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(240,235,225,.35); display: flex; align-items: center; gap: 4px;
+      transition: color .25s;
+    }
+    .vid-card:hover .vid-hint { color: var(--amber); }
+    .vid-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: var(--red);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s; z-index: 2;
+    }
+    .vid-card:hover::before { transform: scaleX(1); }
+
+    /* IG SECTION */
+    .ig-section { padding: 80px 0; background: var(--bg); text-align: center; }
+    .ig-eyebrow { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: .36em; text-transform: uppercase; color: var(--red); display: block; margin-bottom: 10px; }
+    .ig-handle { font-family: 'Unbounded', sans-serif; font-size: clamp(26px, 4vw, 52px); font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; margin-bottom: 6px; }
+    .ig-sub { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 32px; }
+    .ig-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin-bottom: 28px; }
+    .ig-cell { aspect-ratio: 1/1; overflow: hidden; background: var(--elevated); }
+    .ig-cell img { width: 100%; height: 100%; object-fit: cover; opacity: .48; filter: grayscale(20%); transition: opacity .3s, filter .3s; }
+    .ig-cell:hover img { opacity: .88; filter: none; }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 160px 0; text-align: center;
+      background: var(--surface); position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(217,43,10,.055) 0%, transparent 65%);
+    }
+    .cta-kicker { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: .36em; text-transform: uppercase; color: var(--red); margin-bottom: 18px; }
+    .cta-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(48px, 8.5vw, 108px); font-weight: 900;
+      letter-spacing: -.04em; text-transform: uppercase; line-height: .9;
+      margin-bottom: 36px;
+    }
+    .cta-title em { color: var(--red); font-style: normal; }
+    .cta-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px; color: rgba(240,235,225,.42); line-height: 1.9;
+      max-width: 420px; margin: 0 auto 44px;
+    }
+    .cta-btns { display: flex; gap: 12px; justify-content: center; }
+    .cta-addr { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin-top: 22px; }
+
+    /* FOOTER */
+    footer { background: #030303; border-top: 1px solid var(--border); padding: 52px 0 28px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 52px; margin-bottom: 44px; }
+    .footer-brand { font-family: 'Unbounded', sans-serif; font-size: 20px; font-weight: 900; color: var(--text); text-decoration: none; display: inline-block; margin-bottom: 14px; }
+    .footer-brand span { color: var(--red); }
+    .footer-desc { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.8; max-width: 235px; margin-bottom: 20px; }
+    .social-row { display: flex; gap: 10px; }
+    .social-btn { width: 32px; height: 32px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; transition: border-color .2s, color .2s; }
+    .social-btn:hover { border-color: var(--red); color: var(--red); }
+    .footer-col h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--amber); margin-bottom: 14px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .footer-col a { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom { display: flex; justify-content: space-between; padding-top: 22px; border-top: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+    /* BUTTONS */
+    .btn-red { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; padding: 14px 38px; background: var(--red); color: #fff; text-decoration: none; transition: background .2s, transform .15s; }
+    .btn-red:hover { background: var(--red-hot); transform: translateY(-2px); }
+    .btn-red:active { transform: translateY(0); }
+    .btn-outline { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; padding: 14px 38px; border: 1px solid rgba(240,235,225,.18); color: var(--text); text-decoration: none; transition: border-color .2s, transform .15s; }
+    .btn-outline:hover { border-color: rgba(240,235,225,.5); transform: translateY(-2px); }
+
+    /* REVEAL ANIMATIONS */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: .1s; }
+    .reveal-d2 { transition-delay: .2s; }
+    .reveal-d3 { transition-delay: .3s; }
+    .reveal-d4 { transition-delay: .4s; }
+
+    /* GRAIN */
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      pointer-events: none; z-index: 9990; opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 300px;
+    }
+
+    /* KEYFRAMES */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scrollPulse { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* AUDIO BTN */
+    #audioBtn {
+      position: fixed; bottom: 26px; right: 28px; z-index: 500;
+      display: flex; align-items: center; gap: 7px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--text); background: rgba(5,5,5,.8);
+      border: 1px solid var(--border); padding: 8px 13px;
+      cursor: pointer; backdrop-filter: blur(12px);
+      transition: border-color .2s, color .2s;
+    }
+    #audioBtn:hover { border-color: var(--red); color: var(--red); }
+    #audioBtn svg { width: 12px; height: 12px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+      .work-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .work-item:nth-child(n) { grid-column: span 1; }
+      .work-item:nth-child(1) { grid-column: span 2; }
+      .process-sticky { grid-template-columns: 1fr; }
+      .process-vid-panel { display: none; }
+      .process-text-panel { border-left: none; padding: 60px 44px; }
+      .e-phase { position: relative; top: auto; left: auto; right: auto; transform: none; }
+      .e-phase.active { transform: none; }
+      .e-phase:not(.active) { display: none; }
+    }
+    @media (max-width: 768px) {
+      #navbar { padding: 0 20px; }
+      .nav-left { display: none; }
+      .container { padding: 0 20px; }
+      .hero-telemetry { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .ig-grid { grid-template-columns: repeat(3, 1fr); }
+      .svc-row { grid-template-columns: 52px 1fr; }
+      .svc-detail { display: none; }
+      .video-grid { grid-template-columns: 1fr; }
+      .vid-featured { aspect-ratio: 16/9; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <button id="audioBtn" aria-label="Toggle audio">
+    <svg id="audioIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path id="audioWave1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path id="audioWave2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    <span id="audioBtnLabel">Audio On</span>
+  </button>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <ul class="nav-left">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#reels">Reels</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#" class="logo"><span class="logo-r">DR</span>Tuning</a>
+    <a href="tel:+18763974762" class="nav-book">Book Now</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <video id="heroVideo" class="hero-video" autoplay muted playsinline>
+      <source src="reelsvideo.io_1778601972733%20(1).mp4" type="video/mp4">
+    </video>
+    <div class="hero-darken"></div>
+
+    <!-- SVG mask punches "DR" as transparent holes, video bleeds through -->
+    <div class="hero-svg-mask">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <mask id="drMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+            <rect width="100%" height="100%" fill="white"/>
+            <text
+              x="50%" y="44%"
+              text-anchor="middle" dominant-baseline="middle"
+              font-family="'Unbounded', 'Arial Black', sans-serif"
+              font-weight="900"
+              font-size="40vw"
+              fill="black">DR</text>
+          </mask>
+        </defs>
+        <rect width="100%" height="100%" fill="rgba(5,5,5,0.80)" mask="url(#drMask)"/>
+      </svg>
+    </div>
+
+    <p class="hero-eyebrow">Kingston, Jamaica &nbsp;·&nbsp; Est. 2018</p>
+
+    <div class="hero-sub-brand">Tuning</div>
+
+    <p class="hero-tagline">ECU Remapping &nbsp;&nbsp;·&nbsp;&nbsp; Performance Builds &nbsp;&nbsp;·&nbsp;&nbsp; Advanced Diagnostics</p>
+
+    <div class="hero-cta">
+      <a href="#work" class="btn-red">See Our Work</a>
+      <a href="#services" class="btn-outline">Our Services</a>
+    </div>
+
+    <div class="hero-telemetry">
+      <div class="telem-cell">
+        <span class="telem-label">Vehicles Tuned</span>
+        <div class="telem-val"><span data-count="500">0</span><span class="telem-val-unit">+</span></div>
+      </div>
+      <div class="telem-cell">
+        <span class="telem-label">Years Active</span>
+        <div class="telem-val"><span>7</span><span class="telem-val-unit">+</span></div>
+      </div>
+      <div class="telem-cell">
+        <span class="telem-label">Custom Remaps</span>
+        <div class="telem-val"><span>100</span><span class="telem-val-unit">%</span></div>
+      </div>
+      <div class="telem-cell">
+        <span class="telem-label">Location</span>
+        <div class="telem-val" style="font-size:clamp(13px,1.1vw,18px);letter-spacing:-.01em;">Kingston<span class="telem-val-unit" style="font-size:.55em;"> JA</span></div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-bar"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">ECU Remapping</div>
+      <div class="marquee-item">TCU Tuning</div>
+      <div class="marquee-item">Advanced Diagnostics</div>
+      <div class="marquee-item">Performance Modifications</div>
+      <div class="marquee-item">Servicing &amp; Repairs</div>
+      <div class="marquee-item">Kingston Jamaica</div>
+      <div class="marquee-item">BMW</div>
+      <div class="marquee-item">Subaru STI</div>
+      <div class="marquee-item">Lamborghini</div>
+      <div class="marquee-item">Toyota</div>
+      <div class="marquee-item">Volkswagen</div>
+      <div class="marquee-item">ECU Remapping</div>
+      <div class="marquee-item">TCU Tuning</div>
+      <div class="marquee-item">Advanced Diagnostics</div>
+      <div class="marquee-item">Performance Modifications</div>
+      <div class="marquee-item">Servicing &amp; Repairs</div>
+      <div class="marquee-item">Kingston Jamaica</div>
+      <div class="marquee-item">BMW</div>
+      <div class="marquee-item">Subaru STI</div>
+      <div class="marquee-item">Lamborghini</div>
+      <div class="marquee-item">Toyota</div>
+      <div class="marquee-item">Volkswagen</div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section class="services-section" id="services">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">What We Do</span>
+        <h2 class="section-title">Our<br>Services</h2>
+      </div>
+
+      <div class="svc-list">
+        <div class="svc-row reveal">
+          <div class="svc-num">01</div>
+          <div class="svc-name">ECU / TCU Remapping</div>
+          <div class="svc-detail">
+            <p class="svc-desc">Custom remaps for BMW, Toyota, VW, Subaru — better throttle, more power, improved economy.</p>
+            <a href="tel:+18763974762" class="svc-cta">Book <span>→</span></a>
+          </div>
+        </div>
+        <div class="svc-row reveal reveal-d1">
+          <div class="svc-num">02</div>
+          <div class="svc-name">Advanced Diagnostics</div>
+          <div class="svc-detail">
+            <p class="svc-desc">Full vehicle diagnostics with professional-grade equipment. Live data, fault codes, system testing.</p>
+            <a href="tel:+18763974762" class="svc-cta">Book <span>→</span></a>
+          </div>
+        </div>
+        <div class="svc-row reveal reveal-d2">
+          <div class="svc-num">03</div>
+          <div class="svc-name">Performance Modifications</div>
+          <div class="svc-detail">
+            <p class="svc-desc">Intake, exhaust, suspension, turbo upgrades. Street, track, or show — quality parts matched to your build.</p>
+            <a href="tel:+18763974762" class="svc-cta">Book <span>→</span></a>
+          </div>
+        </div>
+        <div class="svc-row reveal reveal-d3">
+          <div class="svc-num">04</div>
+          <div class="svc-name">Servicing &amp; Repairs</div>
+          <div class="svc-detail">
+            <p class="svc-desc">Comprehensive servicing with performance-grade fluids. Oil, brakes, cooling — done right every time.</p>
+            <a href="tel:+18763974762" class="svc-cta">Book <span>→</span></a>
+          </div>
+        </div>
+        <div class="svc-row reveal reveal-d4">
+          <div class="svc-num">05</div>
+          <div class="svc-name">Custom Builds</div>
+          <div class="svc-detail">
+            <p class="svc-desc">Full engine builds, high-power upgrades, bespoke packages. From STIs to Lamborghinis — we've tuned them all.</p>
+            <a href="tel:+18763974762" class="svc-cta">Book <span>→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item reveal" data-tag="METRIC / 01">
+        <div class="stat-num"><span data-count="500">0</span><span class="stat-suf">+</span></div>
+        <div class="stat-label">Vehicles Tuned</div>
+      </div>
+      <div class="stat-item reveal reveal-d1" data-tag="METRIC / 02">
+        <div class="stat-num"><span data-count="11">0</span><span class="stat-suf">K+</span></div>
+        <div class="stat-label">IG Followers</div>
+      </div>
+      <div class="stat-item reveal reveal-d2" data-tag="METRIC / 03">
+        <div class="stat-num"><span data-count="7">0</span><span class="stat-suf">+</span></div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat-item reveal reveal-d3" data-tag="METRIC / 04">
+        <div class="stat-num"><span data-count="100">0</span><span class="stat-suf">%</span></div>
+        <div class="stat-label">Custom Remaps</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process-section" id="process">
+    <div class="process-sticky">
+      <div class="process-vid-panel">
+        <video class="process-vid" autoplay muted loop playsinline>
+          <source src="Blue%20bmw.mp4" type="video/mp4">
+        </video>
+        <div class="process-vid-veil"></div>
+      </div>
+
+      <div class="process-text-panel">
+        <div class="e-phase" id="ep0">
+          <div class="phase-step">01</div>
+          <p class="phase-eye">Our Process</p>
+          <h2 class="phase-title">Precision<br>Engineering</h2>
+          <p class="phase-body">Every build starts with a full diagnostic. We map your engine's baseline, identify every gain hidden inside your ECU, and engineer a custom solution — not a template off the shelf.</p>
+          <div class="prog-dots">
+            <div class="prog-dot on"></div>
+            <div class="prog-dot"></div>
+            <div class="prog-dot"></div>
+          </div>
+        </div>
+        <div class="e-phase" id="ep1">
+          <div class="phase-step">02</div>
+          <p class="phase-eye">ECU Remapping</p>
+          <h2 class="phase-title">Unlock the<br>Power Within</h2>
+          <p class="phase-body">Your factory ECU is tuned for compromise — emissions targets, conservative margins. We remove those limits and optimise for your exact fuel, climate, and driving ambition.</p>
+          <a href="#services" class="phase-link">Explore Services <span>→</span></a>
+          <div class="prog-dots">
+            <div class="prog-dot"></div>
+            <div class="prog-dot on"></div>
+            <div class="prog-dot"></div>
+          </div>
+        </div>
+        <div class="e-phase" id="ep2">
+          <div class="phase-step">03</div>
+          <p class="phase-eye">Custom Builds</p>
+          <h2 class="phase-title">Built to<br>Dominate</h2>
+          <p class="phase-body">From street machines to high-ticket exotics — we've tuned Lamborghinis, BMWs, STIs, and everything in between. Whatever you drive, we know how to make it exceptional.</p>
+          <a href="#work" class="phase-link">View Our Work <span>→</span></a>
+          <div class="prog-dots">
+            <div class="prog-dot"></div>
+            <div class="prog-dot"></div>
+            <div class="prog-dot on"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK GRID -->
+  <section class="work-section" id="work">
+    <div class="container">
+      <div class="work-header reveal">
+        <div>
+          <span class="section-label">Portfolio</span>
+          <h2 class="section-title" style="margin-bottom:0;">Our<br>Work</h2>
+        </div>
+        <a href="https://www.instagram.com/_drtuning_/" target="_blank" class="btn-outline" style="align-self:flex-end;display:inline-flex;align-items:center;gap:8px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          @_drtuning_
+        </a>
+      </div>
+    </div>
+    <div style="padding:0 3px;">
+      <div class="work-grid reveal">
+        <div class="work-item">
+          <div class="work-bg" style="background-image:url('360_F_420384111_5fzxWlWxvB7bg5BROxfKdBbgBYB2TwGP.webp')"></div>
+          <span class="work-num">01</span>
+          <div class="work-overlay"><div class="work-info"><span class="work-name">BMW M4</span><span class="work-type">ECU Stage 2 Remap</span></div></div>
+        </div>
+        <div class="work-item">
+          <div class="work-bg" style="background-image:url('pexels-martynas-linge-2836004-28569850.jpg');background-position:center top;"></div>
+          <span class="work-num">02</span>
+          <div class="work-overlay"><div class="work-info"><span class="work-name">Subaru WRX STI</span><span class="work-type">Full Stage 2 Build</span></div></div>
+        </div>
+        <div class="work-item">
+          <div class="work-bg" style="background-image:url('2018-lamborghini-huracan-lp-580-2-2dr-coupe.webp')"></div>
+          <span class="work-num">03</span>
+          <div class="work-overlay"><div class="work-info"><span class="work-name">Lamborghini Huracán</span><span class="work-type">Advanced Diagnostics</span></div></div>
+        </div>
+        <div class="work-item">
+          <div class="work-bg" style="background-image:url('3fa63ce7f6cc9aaf0f0a9f116210e6e9.webp')"></div>
+          <span class="work-num">04</span>
+          <div class="work-overlay"><div class="work-info"><span class="work-name">Toyota Supra</span><span class="work-type">Custom ECU Remap</span></div></div>
+        </div>
+        <div class="work-item">
+          <div class="work-bg" style="background-image:url('VW_MK7_Golf_R_stage_1_b72f895a-9c10-4491-92bf-1199afa39270_600x600.webp')"></div>
+          <span class="work-num">05</span>
+          <div class="work-overlay"><div class="work-info"><span class="work-name">VW Golf R</span><span class="work-type">Stage 1 Remap</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:44px;">
+      <a href="https://www.instagram.com/_drtuning_/" target="_blank" class="btn-red">Follow Us on Instagram</a>
+    </div>
+  </section>
+
+  <!-- VIDEO SECTION -->
+  <section class="video-section" id="reels">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <span class="section-label">In Action</span>
+          <h2 class="section-title" style="margin-bottom:0;">The Reel</h2>
+        </div>
+        <p class="section-header-note">Real builds. Real power. Hover to unmute — see what Jamaica's premier tuning shop is capable of.</p>
+      </div>
+
+      <div class="video-grid">
+        <div class="vid-card vid-featured reveal">
+          <video class="vid-el" src="reelsvideo.io_1778601972733%20(1).mp4" muted loop playsinline preload="metadata"></video>
+          <div class="vid-overlay">
+            <div class="vid-meta">
+              <span class="vid-tag">Highlight Reel</span>
+              <span class="vid-hint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Hover to unmute</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-card reveal reveal-d1">
+          <video class="vid-el" src="high%20way%20driving%20golf%20.mp4" muted loop playsinline preload="metadata"></video>
+          <div class="vid-overlay">
+            <div class="vid-meta">
+              <span class="vid-tag">Highway Run</span>
+              <span class="vid-hint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Hover to unmute</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-card reveal reveal-d2">
+          <video class="vid-el" src="Dark%20bluw%20bmw.mp4" muted loop playsinline preload="metadata"></video>
+          <div class="vid-overlay">
+            <div class="vid-meta">
+              <span class="vid-tag">BMW — Dark Series</span>
+              <span class="vid-hint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Hover to unmute</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-card reveal reveal-d3">
+          <video class="vid-el" src="Blue%20bmw.mp4" muted loop playsinline preload="metadata"></video>
+          <div class="vid-overlay">
+            <div class="vid-meta">
+              <span class="vid-tag">BMW — Blue Series</span>
+              <span class="vid-hint"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Hover to unmute</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IG SECTION -->
+  <div class="ig-section">
+    <span class="ig-eyebrow">Stay Connected</span>
+    <h3 class="ig-handle">@drtuningauto</h3>
+    <p class="ig-sub">Follow for parts, builds, and behind-the-scenes content</p>
+    <div class="ig-grid container" style="padding:0;">
+      <div class="ig-cell"><img src="Picturs/573051176_18331797691232109_1334319774862824350_n.jpg" alt="DR Tuning"></div>
+      <div class="ig-cell"><img src="pexels-dorde-drazic-11123-17789324.jpg" alt="Engine bay"></div>
+      <div class="ig-cell"><img src="360_F_420384111_5fzxWlWxvB7bg5BROxfKdBbgBYB2TwGP.webp" alt="BMW M4"></div>
+      <div class="ig-cell"><img src="2018-lamborghini-huracan-lp-580-2-2dr-coupe.webp" alt="Lamborghini"></div>
+      <div class="ig-cell"><img src="3fa63ce7f6cc9aaf0f0a9f116210e6e9.webp" alt="Toyota Supra"></div>
+      <div class="ig-cell"><img src="VW_MK7_Golf_R_stage_1_b72f895a-9c10-4491-92bf-1199afa39270_600x600.webp" alt="VW Golf R"></div>
+    </div>
+    <div style="margin-top:28px;">
+      <a href="https://www.instagram.com/drtuningauto/" target="_blank" class="btn-outline">View on Instagram</a>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section" id="book">
+    <div class="container" style="position:relative;z-index:2;">
+      <span class="cta-kicker reveal">Ready to Perform?</span>
+      <h2 class="cta-title reveal">Unlock Your<br>Vehicle's <em>True</em><br>Potential</h2>
+      <p class="cta-sub reveal">Book a session with Jamaica's premier performance specialists. Whether it's a remap, a full build, or a diagnostic — we're ready.</p>
+      <div class="cta-btns reveal">
+        <a href="tel:+18763974762" class="btn-red">Call (876) 397-4762</a>
+        <a href="mailto:getdrtuned@gmail.com" class="btn-outline">Email Us</a>
+      </div>
+      <p class="cta-addr reveal">22 Dunrobin Ave, Kingston, Jamaica</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#" class="footer-brand"><span>DR</span>Tuning</a>
+          <p class="footer-desc">Jamaica's premier ECU remapping, performance modification, and engine tuning specialists. Serving Kingston since 2018.</p>
+          <div class="social-row">
+            <a href="https://www.instagram.com/_drtuning_/" target="_blank" class="social-btn" aria-label="Instagram">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/DRTuningja/" target="_blank" class="social-btn" aria-label="Facebook">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#services">ECU Remapping</a></li>
+            <li><a href="#services">TCU Tuning</a></li>
+            <li><a href="#services">Diagnostics</a></li>
+            <li><a href="#services">Modifications</a></li>
+            <li><a href="#services">Servicing</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Vehicles</h4>
+          <ul>
+            <li><a href="#services">BMW</a></li>
+            <li><a href="#services">Toyota</a></li>
+            <li><a href="#services">Volkswagen</a></li>
+            <li><a href="#services">Subaru</a></li>
+            <li><a href="#services">Honda</a></li>
+            <li><a href="#services">Mitsubishi</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="tel:+18763974762">(876) 397-4762</a></li>
+            <li><a href="mailto:getdrtuned@gmail.com">getdrtuned@gmail.com</a></li>
+            <li><a href="#">22 Dunrobin Ave</a></li>
+            <li><a href="#">Kingston, Jamaica</a></li>
+            <li><a href="https://drtuningja.com" target="_blank">drtuningja.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DRTuning Ltd. All rights reserved.</span>
+        <span>Kingston, Jamaica</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* HERO VIDEO CYCLING */
+    const heroVideo = document.getElementById('heroVideo');
+    const heroVideos = [
+      'reelsvideo.io_1778601972733%20(1).mp4',
+      'high%20way%20driving%20golf%20.mp4',
+      'Dark%20bluw%20bmw.mp4',
+      'Blue%20bmw.mp4',
+    ];
+    let videoIdx = 0, audioEnabled = true, userInteracted = false;
+
+    function loadVideo(idx) {
+      heroVideo.classList.remove('loaded');
+      heroVideo.src = heroVideos[idx];
+      heroVideo.muted = !userInteracted || !audioEnabled;
+      heroVideo.load();
+      heroVideo.play().catch(() => {});
+      heroVideo.addEventListener('canplay', () => heroVideo.classList.add('loaded'), { once: true });
+    }
+    heroVideo.addEventListener('canplay', () => heroVideo.classList.add('loaded'), { once: true });
+    heroVideo.addEventListener('ended', () => { videoIdx = (videoIdx + 1) % heroVideos.length; loadVideo(videoIdx); });
+
+    /* AUDIO */
+    const audioBtn = document.getElementById('audioBtn');
+    const audioLabel = document.getElementById('audioBtnLabel');
+    const wave1 = document.getElementById('audioWave1');
+    const wave2 = document.getElementById('audioWave2');
+    function applyAudioState() {
+      heroVideo.muted = !audioEnabled;
+      audioLabel.textContent = audioEnabled ? 'Audio On' : 'Audio Off';
+      wave1.style.opacity = audioEnabled ? '1' : '0';
+      wave2.style.opacity = audioEnabled ? '1' : '0';
+    }
+    function enableAudio() {
+      if (!userInteracted) { userInteracted = true; if (audioEnabled) { heroVideo.muted = false; heroVideo.volume = 0.75; } applyAudioState(); }
+    }
+    audioBtn.addEventListener('click', () => { userInteracted = true; audioEnabled = !audioEnabled; heroVideo.volume = 0.75; applyAudioState(); });
+    document.addEventListener('click', enableAudio, { once: true });
+    document.addEventListener('touchstart', enableAudio, { once: true });
+
+    /* CURSOR */
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx+'px'; cur.style.top = my+'px'; });
+    (function tick() { rx += (mx-rx)*.13; ry += (my-ry)*.13; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(tick); })();
+    document.querySelectorAll('a,button').forEach(el => {
+      el.addEventListener('mouseenter', () => { cur.style.width='4px'; cur.style.height='4px'; ring.style.width='46px'; ring.style.height='46px'; });
+      el.addEventListener('mouseleave', () => { cur.style.width='8px'; cur.style.height='8px'; ring.style.width='34px'; ring.style.height='34px'; });
+    });
+
+    /* NAVBAR */
+    const nb = document.getElementById('navbar');
+    window.addEventListener('scroll', () => nb.classList.toggle('scrolled', scrollY > 60), { passive: true });
+
+    /* REVEAL */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* STAT COUNTERS */
+    let counted = false;
+    const statIO = new IntersectionObserver((entries) => {
+      if (counted || !entries.some(e => e.isIntersecting)) return;
+      counted = true;
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = +el.dataset.count;
+        let n = 0, step = target / (1600 / 16);
+        const iv = setInterval(() => { n = Math.min(n + step, target); el.textContent = Math.floor(n); if (n >= target) clearInterval(iv); }, 16);
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('[data-count]').forEach(el => statIO.observe(el));
+
+    /* PROCESS SCROLL */
+    const processSec = document.querySelector('.process-section');
+    const phases = ['ep0','ep1','ep2'].map(id => document.getElementById(id));
+    phases[0].classList.add('active');
+    function updateProcess() {
+      if (!processSec) return;
+      const rect = processSec.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, -rect.top / (processSec.offsetHeight - innerHeight)));
+      const idx = Math.min(Math.floor(progress * 3), 2);
+      phases.forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+    window.addEventListener('scroll', updateProcess, { passive: true });
+    updateProcess();
+
+    /* VIDEO SECTION — autoplay + hover unmute */
+    const vidCards = document.querySelectorAll('.vid-card');
+    const vidIO = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        const v = e.target.querySelector('.vid-el');
+        if (!v) return;
+        if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+      });
+    }, { threshold: 0.25 });
+    vidCards.forEach(card => {
+      vidIO.observe(card);
+      const v = card.querySelector('.vid-el');
+      card.addEventListener('mouseenter', () => { v.muted = false; v.volume = 0.6; });
+      card.addEventListener('mouseleave', () => { v.muted = true; });
+    });
+  </script>
+
+</body>
+</html>
